@@ -65,3 +65,23 @@ class TestManifestGroup:
             """
         )
         assert repr(manifest_group) == expected_repr
+
+    def test_nbytes(self, manifest_array):
+        marr = manifest_array(shape=(5, 2), chunks=(5, 2))
+        group = ManifestGroup(arrays={"foo": marr}, attributes={})
+        assert group.nbytes == marr.nbytes_virtual
+
+    def test_nbytes_multiple_arrays(self, manifest_array):
+        marr1 = manifest_array(shape=(5, 2), chunks=(5, 2))
+        marr2 = manifest_array(shape=(10,), chunks=(5,))
+        group = ManifestGroup(arrays={"foo": marr1, "bar": marr2}, attributes={})
+        assert group.nbytes == marr1.nbytes_virtual + marr2.nbytes_virtual
+    
+    def test_nbytes_nested_groups(self, manifest_array):
+        marr1 = manifest_array(shape=(5, 2), chunks=(5, 2))
+        marr2 = manifest_array(shape=(10,), chunks=(5,))
+        child = ManifestGroup(arrays={"bar": marr2}, attributes={}) 
+        parent = ManifestGroup(
+            arrays={"foo": marr1}, groups={"child": child}, attributes={}
+        )
+        assert parent.nbytes == marr1.nbytes_virtual + marr2.nbytes_virtual

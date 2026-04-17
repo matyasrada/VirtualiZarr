@@ -244,6 +244,10 @@ class TestManifestStore:
         assert not local_store.supports_partial_writes
         assert not local_store.supports_consolidated_metadata
 
+    def test_nbytes(self, local_store):
+        assert local_store.nbytes == local_store._group.nbytes
+        assert local_store.nbytes > 0
+
     @pytest.mark.asyncio
     @pytest.mark.parametrize(
         "manifest_store",
