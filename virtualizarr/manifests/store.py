@@ -248,6 +248,13 @@ class ManifestStore(Store):
     def supports_listing(self) -> bool:
         # docstring inherited
         return True
+    
+    @property
+    def nbytes(self) -> int:
+        """
+        Size required to hold all virtual references in this store in memory in bytes.
+        """
+        return self._group.nbytes
 
     def list(self) -> AsyncGenerator[str, None]:
         # docstring inherited

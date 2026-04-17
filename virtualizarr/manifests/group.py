@@ -75,6 +75,15 @@ class ManifestGroup(
         """Subgroups contained in this group."""
         return {k: v for k, v in self._members.items() if isinstance(v, ManifestGroup)}
 
+    @property
+    def nbytes(self) -> int:
+        """
+        Size required to hold the virtual references in this group in memory in bytes.
+        """
+        total = sum(arr.nbytes_virtual for arr in self.arrays.values())
+        total += sum(group.nbytes for group in self.groups.values())
+        return total
+
     def __getitem__(self, path: str) -> "ManifestArray | ManifestGroup":
         """Obtain a group member."""
         if "/" in path:
